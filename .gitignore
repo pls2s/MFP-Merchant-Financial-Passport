@@ -56,3 +56,6 @@ models/experiments/*
 # AWS build output and OpenTofu working dir/state (infra/setup.sh)
 infra/build/
 infra/live/
+
+# Personal AI Usage Log drafts (may contain unrelated prompts)
+docs/ai_usage_log/drafts/
