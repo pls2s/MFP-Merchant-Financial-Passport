@@ -1,4 +1,4 @@
-"""Draft one member's AI Usage Log rows from Claude Code transcripts and git commits.
+"""Draft AI Usage Log rows for Aom (person 1, team lead) from Claude Code transcripts and git commits.
 
 Pulls two kinds of real evidence, so nobody has to retype them:
   1. Every prompt typed into Claude Code for this repo on THIS machine
@@ -6,13 +6,13 @@ Pulls two kinds of real evidence, so nobody has to retype them:
   2. Every git commit by YOU (your git user.name by default) whose message
      carries "Co-Authored-By: Claude".
 
-Rows go to docs/ai_usage_log/drafts/<member>.csv, one file per member, so
-members' logs never mix. The human columns (verification, decision) stay
-"[มนุษย์กรอก]": only the member can say what they checked and decided.
+Rows go to docs/ai_usage_log/drafts/<member>.csv (git-ignored). The human
+columns (verification, decision) stay "[มนุษย์กรอก]": only the person can
+say what they checked and decided.
 
 Usage (from the repository root):
-  python scripts/ai_usage_log_draft.py --member p1 --since 2026-12-04
-  python scripts/ai_usage_log_draft.py --member p3 --since 2026-12-04 --grep "CS443|SQL|ETL"
+  python scripts/ai_usage_log_draft.py --since 2026-12-04
+  python scripts/ai_usage_log_draft.py --since 2026-12-04 --grep "CS443"
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def claude_commits(repo: Path, since: str, author: str):
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--member", required=True, help="your member code: p1, p2, p3, p4 or p5")
+    p.add_argument("--member", default="aom", help="member code written in each row (default: aom)")
     p.add_argument("--since", required=True, help="YYYY-MM-DD, earliest date to include")
     p.add_argument("--grep", help="only prompts matching this regex (e.g. CS443)")
     p.add_argument("--author", help="git author to match (default: your git user.name)")
