@@ -92,7 +92,7 @@
 
 | Fact | Grain | Measure (การบวก) | Dimension |
 | --- | --- | --- | --- |
-| `fact_sales_line` | 1 แถว = 1 บรรทัดในใบแจ้งหนี้ หลังผ่าน DQ | quantity (บวกได้), line_amount = quantity × price (บวกได้), is_cancellation (ธง); เลขใบแจ้งหนี้เก็บเป็น degenerate dimension | date, time of day, product, customer, country |
+| `fact_sales` | 1 แถว = 1 บรรทัดในใบแจ้งหนี้ หลังผ่าน DQ | quantity (บวกได้), line_amount = quantity × price (บวกได้), is_cancellation (ธง); เลขใบแจ้งหนี้เก็บเป็น degenerate dimension | date, time of day, product, customer, country |
 | `fact_market_monthly` | 1 แถว = 1 เดือน × 1 ประเทศ × 1 ตัวชี้วัด | indicator_value (บวกไม่ได้ ใช้ทีละเดือนหรือคำนวณอัตราการเปลี่ยน) | month, country, market indicator |
 
 ทั้งสอง fact ใช้ `dim_country` และเดือนร่วมกัน → Galaxy Schema (ส่วนท้าทาย) ตามข้อเสนอของคนที่ 2 ที่ห้ามวางค่ารายเดือนลงในแถวรายการขาย
@@ -105,7 +105,7 @@
 | --- | --- | --- | --- | --- |
 | `dim_date` | 1 วัน | `date_key`, ปี ไตรมาส เดือน `month_key` วัน วันในสัปดาห์ ธงเดือนเต็ม ธงมีรายการ | Type 0 | ปฏิทินไม่เปลี่ยน |
 | `dim_month` | 1 เดือน | `month_key` (ค่าเดียวกับใน `dim_date`), ปี ไตรมาส เดือน ป้ายชื่อ ธงเดือนเต็ม | Type 0 | เป็นตารางย่อ (shrunken rollup) ของ `dim_date` ใช้ `month_key` ร่วมกัน จึงเป็น conformed dimension ที่ drill-across ได้ |
-| `dim_time_of_day` | 1 ชั่วโมง | ชั่วโมง ช่วงเวลา (เช้า บ่าย เย็น) | Type 0 | เวลาไม่เปลี่ยน |
+| `dim_time` | 1 ชั่วโมง | ชั่วโมง ช่วงเวลา (เช้า บ่าย เย็น) | Type 0 | เวลาไม่เปลี่ยน |
 | `dim_product` | 1 รหัสสินค้า | StockCode, ชื่อหลัก, กลุ่มรหัส (สินค้า / ค่าธรรมเนียมและค่าส่ง / ปรับยอด / ทดสอบ) + แถว Unknown | Type 1 | ชื่อหลักเลือกตามกฎที่กลุ่มตัดสิน ไม่ต้องเก็บประวัติชื่อ (ถ้ากลุ่มเลือกทำ SCD2 ที่ชื่อสินค้าแทน ดู D-05) |
 | `dim_customer` | ลูกค้า × เวอร์ชัน | surrogate key, `customer_id`, ประเทศ, `valid_from`/`valid_to`/`is_current` + แถว Unknown สำหรับแถวไม่มีรหัส | **Type 2** ที่ประเทศ | ต้องการให้ยอดขายในอดีตอยู่กับประเทศ ณ เวลานั้น (13 ราย) |
 | `dim_country` | 1 ประเทศ | ชื่อใน UCI, รหัส Eurostat (`EIRE` → `IE`), กลุ่ม (UK / ประเทศอื่นที่มีข้อมูล Eurostat / อื่น) + Unknown | Type 1 | แก้ชื่อหรือรหัสได้โดยไม่ต้องเก็บประวัติ |
@@ -119,18 +119,18 @@
 
 | # | date | month | time of day | product | customer | country | market indicator | Measure | Fact |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | --- | --- |
-| Q1 | ✓ | | | | | | | ยอดขายขั้นต้น ยอดยกเลิก ยอดขายสุทธิ คำสั่งซื้อ ยอดต่อคำสั่งซื้อ | sales_line |
-| Q2 | ✓ | | | ✓ | | | | ยอดขายสุทธิ จำนวนชิ้น อันดับ สัดส่วนสะสม | sales_line |
-| Q3 | ✓ | | | | ✓ | | | ลูกค้าที่ซื้อ ลูกค้าใหม่ สัดส่วนยอดจากลูกค้าเดิม | sales_line |
-| Q4 | ✓ | | | | ✓ | ✓ | | ยอดขายสุทธิ คำสั่งซื้อ ยอดต่อคำสั่งซื้อ ลูกค้าที่ซื้อ | sales_line |
-| Q5 | ✓ | | ✓ | | | | | คำสั่งซื้อและยอดขายสุทธิเฉลี่ยต่อวัน | sales_line |
-| Q6 | ✓ | | | ✓ | | ✓ | | ยอดยกเลิก อัตรายกเลิก จำนวนใบยกเลิก | sales_line |
-| Q7 | | ✓ | | | | ✓ | ✓ | YoY ยอดขายสุทธิ UK, YoY J596, ส่วนต่าง | sales_line + market_monthly (drill-across) |
-| Q8 | | ✓ | | | | ✓ | ✓ | ยอดขายสุทธิ UK, ยอดขายหักเงินเฟ้อ, YoY | sales_line + market_monthly (drill-across) |
+| Q1 | ✓ | | | | | | | ยอดขายขั้นต้น ยอดยกเลิก ยอดขายสุทธิ คำสั่งซื้อ ยอดต่อคำสั่งซื้อ | sales |
+| Q2 | ✓ | | | ✓ | | | | ยอดขายสุทธิ จำนวนชิ้น อันดับ สัดส่วนสะสม | sales |
+| Q3 | ✓ | | | | ✓ | | | ลูกค้าที่ซื้อ ลูกค้าใหม่ สัดส่วนยอดจากลูกค้าเดิม | sales |
+| Q4 | ✓ | | | | ✓ | ✓ | | ยอดขายสุทธิ คำสั่งซื้อ ยอดต่อคำสั่งซื้อ ลูกค้าที่ซื้อ | sales |
+| Q5 | ✓ | | ✓ | | | | | คำสั่งซื้อและยอดขายสุทธิเฉลี่ยต่อวัน | sales |
+| Q6 | ✓ | | | ✓ | | ✓ | | ยอดยกเลิก อัตรายกเลิก จำนวนใบยกเลิก | sales |
+| Q7 | | ✓ | | | | ✓ | ✓ | YoY ยอดขายสุทธิ UK, YoY J596, ส่วนต่าง | sales + market_monthly (drill-across) |
+| Q8 | | ✓ | | | | ✓ | ✓ | ยอดขายสุทธิ UK, ยอดขายหักเงินเฟ้อ, YoY | sales + market_monthly (drill-across) |
 
-Q7 และ Q8 ใช้ month จาก `fact_sales_line` ผ่าน `dim_date.month_key`
+Q7 และ Q8 ใช้ month จาก `fact_sales` ผ่าน `dim_date.month_key`
 
-### OLAP ที่คำถามรองรับ (ให้คนที่ 4 วาง query ≥ 8)
+### OLAP ที่คำถามรองรับ (รายการ query ≥ 8 อยู่ใน [TEAM_HANDOFF.md](TEAM_HANDOFF.md) ข้อ 6)
 
 | เทคนิค | คำถามที่ใช้ |
 | --- | --- |
@@ -145,7 +145,7 @@ Q7 และ Q8 ใช้ month จาก `fact_sales_line` ผ่าน `dim_da
 
 | ชื่อ | สร้างจาก | ใช้กับ |
 | --- | --- | --- |
-| `mart_sales` (view) | `fact_sales_line` join ทุก dimension เฉพาะแถวขายและแถวยกเลิกของกลุ่ม "สินค้า" | dashboard ฝ่ายขายและการตลาด (Q1–Q6) |
+| `mart_sales` (view) | `fact_sales` join ทุก dimension เฉพาะแถวขายและแถวยกเลิกของกลุ่ม "สินค้า" | dashboard ฝ่ายขายและการตลาด (Q1–Q6) |
 | `agg_sales_month_country_product_group` | เดือน × ประเทศ × กลุ่มรหัสสินค้า: ยอดขายขั้นต้น ยอดยกเลิก จำนวนชิ้น | กราฟรายเดือนและรายประเทศที่ไม่ต้องอ่าน fact ทั้งตาราง (คำสั่งซื้อและลูกค้าที่ซื้อรวมจากตารางนี้ไม่ได้ ต้องนับจาก fact) |
 
 ### Dashboard (ข้อเสนอให้คนที่ 5 — กราฟ ≥ 5 + filter)
@@ -180,7 +180,7 @@ Filter: ประเทศและช่วงเดือน · KPI card: ย�
 | D-07 | นิยาม KPI | ข้อ 4 | | | |
 | D-08 | Dimension และ Measure | ข้อ 5 (รวมเรื่อง `dim_month` แยก หรือใช้ `dim_date` กับ fact รายเดือน) | | | |
 | D-09 | ฐานข้อมูล | SQLite ไฟล์เดียว (โจทย์ขอไฟล์ .db หรือ SQL; Python มีในตัว) / DuckDB | | | |
-| D-10 | เครื่องมือ dashboard | คนที่ 5 เสนอ (Streamlit / Power BI / Looker Studio) | | | |
+| D-10 | เครื่องมือ dashboard | Python + Plotly บันทึกเป็น .html (แบบ Workshop Data Café) / Streamlit / Power BI / Looker Studio — คนที่ 5 เสนอ | | | |
 
 **D-06 รายการที่ต้องตัดสิน** (จำนวนแถวจาก [profiling_uci.md](profiling_uci.md) และ `scripts/cs443_bq_facts.py`; แถวหนึ่งอาจเข้าหลายข้อ ห้ามรวมจำนวน)
 
@@ -205,7 +205,7 @@ Filter: ประเทศและช่วงเดือน · KPI card: ย�
 | --- | --- | --- | --- |
 | 2 | คำถามที่ใช้แต่ละแหล่ง (Q7 ใช้ ONS, Q8 ใช้ HICP) | ข้อมูลครบ 25 เดือนแล้ว (ตรวจซ้ำแล้ว); ถ้ากลุ่มตัด `ei_bsco_m` ต้องแก้ CHAPTER3 ข้อ 3.1, 3.5 และบรรณานุกรม | D-03 |
 | 3 | รายการ D-06 พร้อมจำนวน และกฎแถวขายที่เสนอ | staging ทั้ง 3 แหล่ง; ร่างกฎ DQ ≥ 6 กฎ ≥ 4 มิติจากรายการ D-06; ร่างการจัดกลุ่ม 62 รหัส | D-06 |
-| 4 | Fact, Dimension, Bus Matrix, OLAP, mart และ aggregate | `dim_date`, `dim_month`, `dim_time_of_day`, `dim_country`; ร่าง query Q1, Q5 | D-04, D-05, D-08 |
+| 4 | Fact, Dimension, Bus Matrix, OLAP, mart และ aggregate | `dim_date`, `dim_month`, `dim_time`, `dim_country`; ร่าง query Q1, Q5 | D-04, D-05, D-08 |
 | 5 | KPI ข้อ 4, คำถามข้อ 3, รายการกราฟ | โครง dashboard: KPI card, กราฟ 1 รูปต่อคำถาม (7–8 รูป), filter ประเทศและช่วงเดือน | D-02, D-07 |
 
 ลำดับ: กลุ่มยืนยัน D-01 → ประชุมตัดสิน D-02 ถึง D-10 → เริ่มสร้าง DQ และ schema ฉบับจริง
