@@ -84,7 +84,7 @@ python -W ignore scripts/cs443_bq_facts.py         # ตัวเลขใน BU
 ## 3. ลำดับงานและตารางที่ส่งต่อกัน
 
 ```text
-raw (คนที่ 2) → stg_* (คนที่ 3) → stg_sales_clean + err_sales + etl_dq_log (คนที่ 3)
+raw (คนที่ 2) → stg_sales + stg_market (คนที่ 3) → stg_sales_clean + err_sales + etl_dq_log (คนที่ 3)
 → dim_* / fact_* (คนที่ 4) → reconciliation (คนที่ 4 + 3) → mart_sales / agg_* + OLAP (คนที่ 4)
 → CSV ทุก fact/dimension (คนที่ 4) → dashboard.html (คนที่ 5) → insight (คนที่ 1)
 ```
@@ -92,8 +92,7 @@ raw (คนที่ 2) → stg_* (คนที่ 3) → stg_sales_clean + err_
 | ตาราง | ผู้ทำ | คอลัมน์ (ข้อเสนอ) |
 | --- | --- | --- |
 | `stg_sales` | 3 | `invoice`, `stock_code`, `description`, `quantity`, `invoice_date`, `price`, `customer_id`, `country`, `source_system`, `source_file`, `source_sheet`, `source_row` — เก็บค่าตามไฟล์ ยังไม่แก้ค่า (แบบ Workshop ส่วนที่ 3) |
-| `stg_eurostat` | 3 | `dataset`, `indicator_code` (`CP00`/`BS-CSMCI`), `unit`, `s_adj`, `geo`, `period` (`YYYY-MM`), `value`, `status_flag`, `source_system`, `source_file` |
-| `stg_ons` | 3 | `series_id` (`J596`/`J4MC`), `period` (`YYYY-MM` แปลงจาก `2010 JAN`), `value`, `source_system`, `source_file` |
+| `stg_market` | 3 | Eurostat และ ONS ในโครงสร้างกลางเดียวกัน (โจทย์ขั้นที่ 3 ขอ "โครงสร้างกลาง" แบบที่ Workshop รวม 4 แหล่งไว้ใน `stg_sales`): `source_system`, `indicator_code` (`CP00`, `BS-CSMCI`, `J596`, `J4MC`), `indicator_name`, `unit`, `seasonal_adjustment`, `geo` (ONS ใส่ `UK`), `period` (`YYYY-MM`; ONS แปลงจาก `2010 JAN`), `value`, `status_flag` (Eurostat; ONS ว่าง), `source_file` |
 | `stg_sales_clean` | 3 | แถวที่ผ่าน DQ + `invoice_ts`, `sale_date`, `date_key`, `time_key`, `line_amount` (quantity × price), `is_cancellation`, `product_group` — ยังใช้ business key (แบบ Workshop ส่วนที่ 7.1) |
 | `err_sales` | 3 | ทุกคอลัมน์ของ `stg_sales` + `กฎ` (กฎที่ไม่ผ่าน) — แถวที่กักไว้ ไม่ลบทิ้ง |
 | `etl_dq_log` | 3 | `ตาราง`, `กฎ`, `มิติคุณภาพ`, `จำนวนแถว`, `การจัดการ`, `เหตุผล` — 4 คอลัมน์แรกและ "การจัดการ" ตาม Workshop; "มิติคุณภาพ" ใช้แสดงว่าครบ 4 มิติ; "เหตุผล" โจทย์ docx บังคับ |
@@ -127,7 +126,7 @@ raw (คนที่ 2) → stg_* (คนที่ 3) → stg_sales_clean + err_
 | ยอดเงิน | `SUM(line_amount)` ของ `stg_sales_clean` = ของ `fact_sales` (ต่างกันไม่เกิน 0.01) |
 | FK | key ทุกตัวใน fact ต้องมีใน dimension (นับแถวที่หาไม่เจอ = 0) |
 | ลูกค้า SCD2 | แถวที่มีรหัสลูกค้าแต่หา `customer_key` ไม่เจอ = 0 |
-| ตัวชี้วัดรายเดือน | แถว `fact_market_monthly` = จำนวนค่าใน `stg_eurostat` + `stg_ons` ที่เลือกใช้ |
+| ตัวชี้วัดรายเดือน | แถว `fact_market_monthly` = แถวใน `stg_market` ของซีรีส์ที่เลือกใช้ (เช่น HICP 250 + J596 25 + J4MC 25 = 300 ถ้าไม่ใช้ `ei_bsco_m`) |
 | aggregate | `SUM` ของ aggregate = `SUM` ของ fact; พิมพ์ "fact N แถว → aggregate M แถว (เล็กลง N/M เท่า)" ใส่รายงาน (โจทย์ขอการเปรียบเทียบขนาด) |
 
 ใช้ `assert` ให้โค้ดหยุดถ้าไม่ผ่าน แล้วบันทึกผลทุกข้อเป็นตารางในบทที่ 4
@@ -175,10 +174,10 @@ raw (คนที่ 2) → stg_* (คนที่ 3) → stg_sales_clean + err_
 
 - **ได้จากคนที่ 1:** รายการ D-06 พร้อมจำนวนและข้อเสนอ (BUSINESS_QUESTIONS.md ข้อ 6), กฎ "แถวขาย", โครงตารางในข้อ 3
 - **ทำได้เลย:**
-  1. `stg_sales`, `stg_eurostat`, `stg_ons` พร้อม `source_system` (Workshop ส่วนที่ 3)
+  1. `stg_sales` และ `stg_market` พร้อม `source_system` (Workshop ส่วนที่ 3)
   2. ตัดช่วงซ้ำของ 2 ชีต แล้ว checkpoint ได้ 1,044,848 แถว
   3. ฟังก์ชัน `log_dq` และตาราง `etl_dq_log`, `err_sales` (Workshop ส่วนที่ 4)
-- **ร่างกฎ DQ ≥ 6 ข้อ ≥ 4 มิติ** ใช้ชื่อมิติเดียวกับ SOURCE_INVENTORY.md: Uniqueness (แถวซ้ำ), Completeness (Customer ID / Description ว่าง), Validity (Price ≤ 0, StockCode แปลก, ประเทศไม่ชัด), Consistency (ใบยกเลิกที่ Quantity > 0, Quantity ≤ 0 ที่ไม่ใช่ใบยกเลิก, ใบที่มีหลายวันเวลา, รหัสที่มีหลายชื่อ)
+- **กฎ DQ ≥ 6 ข้อ ≥ 4 มิติ:** ใช้ตาราง D-06 ใน BUSINESS_QUESTIONS.md ข้อ 6 ซึ่งมีมิติคุณภาพ การจัดการที่เสนอ (แก้ไข / เติมค่า / ลบออก / กักไว้) เหตุผล และลำดับกฎแล้ว ตรวจพบว่ากฎซ้อนกัน: Quantity ≤ 0 ที่ไม่ใช่ใบยกเลิกทั้ง 3,393 แถวมี Price = 0 และ Price ติดลบทั้ง 5 แถวเป็นใบ A
 - **ทำร่วมกับคนที่ 1:** `ref_stock_code_group` สำหรับ 62 รหัส (รายการเต็มพิมพ์โดย `scripts/cs443_bq_facts.py`) มีสินค้าจริงปน (`DCGS*`, บัตรของขวัญ, `PADS`, `SP1002`) จึงจัดด้วยมือ
 - **การจัดการแต่ละกฎรอมติ D-06** ระหว่างรอให้เก็บกฎเป็น config ที่เดียว
 - **ห้าม:** ลบแถวยกเลิก (ธุรกรรมจริง ใช้ใน Q6); เติมรหัสลูกค้าที่หายไป; ลบแถวโดยไม่บันทึกใน `etl_dq_log`
@@ -187,7 +186,7 @@ raw (คนที่ 2) → stg_* (คนที่ 3) → stg_sales_clean + err_
 ### คนที่ 4 — Data Warehouse และ OLAP
 
 - **ได้จากคนที่ 1:** fact 2 ตาราง, dimension 7 ตารางพร้อมเหตุผล SCD, Bus Matrix, mart, aggregate (BUSINESS_QUESTIONS.md ข้อ 5), กฎ SCD2 (ข้อ 4), reconciliation (ข้อ 5), รายการ query (ข้อ 6)
-- **ทำได้เลย (ไม่ขึ้นกับมติ):** DDL และข้อมูลของ `dim_date` (ทุกวัน 2009-12-01 ถึง 2011-12-09 พร้อม `month_key`, ธงมีรายการ, ธงเดือนเต็ม), `dim_month`, `dim_time`, `dim_country` (43 ค่า + Unknown + geo), `dim_market_indicator`; ร่าง OLAP-1 และ OLAP-7
+- **ทำได้เลย (ไม่ขึ้นกับมติ):** DDL และข้อมูลของ `dim_date` (ทุกวัน 2009-12-01 ถึง 2011-12-09 พร้อม `month_key`, ธงมีรายการ, ธงเดือนเต็ม), `dim_month`, `dim_time`, `dim_country` (43 ค่าใน UCI เป็น 41 ประเทศ + แถว Unknown ที่รับ Unspecified 756 แถวและ European Community 61 แถว + geo), `dim_market_indicator`; ร่าง OLAP-1 และ OLAP-7
 - **รอมติ D-04, D-05, D-08:** grain ของ fact หลัก, SCD2 ที่ประเทศลูกค้า, `dim_month` แยกหรือใช้ `dim_date`
 - **ส่งออก CSV ของ fact และ dimension ทุกตาราง** เป็นเซลล์สุดท้ายของ pipeline (โจทย์บังคับ ไฟล์ที่ต้องส่งข้อ 3)
 - **ระวัง:** นับลูกค้าด้วย `customer_id` ไม่ใช่ `customer_key`; ค่ารายเดือนของ Eurostat/ONS อยู่ใน `fact_market_monthly` เท่านั้น; ค่าดัชนีบวกกันไม่ได้; จำนวนคำสั่งซื้อเป็น non-additive (`COUNT(DISTINCT invoice)` ทุกระดับ)
