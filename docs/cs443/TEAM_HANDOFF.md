@@ -202,11 +202,12 @@ raw (คนที่ 2) → stg_sales + stg_market (คนที่ 3) → stg_s
 
 ### คนที่ 1 — สิ่งที่ฉันจะทำต่อ
 
-- นัดประชุมตัดสิน D-01–D-10 แล้วกรอก Decision Log (ผล เหตุผล วันที่ ใครอยู่)
-- บทที่ 1 ร่างแล้วใน [CHAPTER1_INTRODUCTION.md](CHAPTER1_INTRODUCTION.md) รอทุกคนตรวจ; ภาคผนวก ข. (ตารางแบ่งหน้าที่) รอชื่อจริงทุกคน
+- นัดประชุมตัดสิน D-01–D-10 ด้วยแบบบันทึก [MEETING_D01_D10.md](MEETING_D01_D10.md) แล้วกรอก Decision Log (ผล เหตุผล วันที่ ใครอยู่)
+- บทที่ 1 ร่างแล้วใน [CHAPTER1_INTRODUCTION.md](CHAPTER1_INTRODUCTION.md) รอทุกคนตรวจ; ภาคผนวก ก และ ข ร่างโครงแล้วใน [APPENDICES_A_B.md](APPENDICES_A_B.md) รอชื่อจริงและ log ของคนที่ 3–5
 - จัดกลุ่ม 62 รหัสร่วมกับคนที่ 3
 - รวบรวม AI Usage Log ของทุกคนเป็นภาคผนวก ก.
-- ตรวจความหมาย KPI ใน mart และ dashboard แล้วเขียนบทที่ 5
+- ตรวจความหมาย KPI ใน mart และ dashboard แล้วเขียนบทที่ 5 (โครงและข้อจำกัดร่างแล้วใน [CHAPTER5_DISCUSSION.md](CHAPTER5_DISCUSSION.md))
+- บทพูดวิดีโอส่วนของคนที่ 1 ร่างใน [VIDEO_SCRIPT_PERSON1.md](VIDEO_SCRIPT_PERSON1.md) ให้คนที่ 5 ใช้วางลำดับวิดีโอ
 
 ## 8. รายงานและ AI Usage Log
 
