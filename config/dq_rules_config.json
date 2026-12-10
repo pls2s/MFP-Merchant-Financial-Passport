@@ -1,0 +1,52 @@
+{
+  "database_path": "data/warehouse/cs443_dw.db",
+  "raw_paths": {
+    "uci_excel": "data/raw/online_retail_ii/online_retail_II.xlsx",
+    "eurostat_hicp": "data/raw/eurostat/prc_hicp_midx.json",
+    "eurostat_bsco": "data/raw/eurostat/ei_bsco_m.json",
+    "ons_j596": "data/raw/ons/j596.csv",
+    "ons_j4mc": "data/raw/ons/j4mc.csv"
+  },
+  "d06_policies": {
+    "DQ-01_exact_duplicates": {
+      "action": "flag_only",
+      "reason": "รอมติ D-06: นับจำนวนลง dq_log ไว้ก่อน ยังไม่ตัดออกจนกว่ากลุ่มจะยืนยัน"
+    },
+    "DQ-02_null_customer_id": {
+      "action": "map_unknown",
+      "reason": "เก็บธุรกรรมไว้คำนวณยอดขายรวม และผูกกับ customer_key = -1 (Unknown)"
+    },
+    "DQ-03_null_description": {
+      "action": "impute_or_unknown",
+      "reason": "ใช้ชื่อหลักของ stock_code เดียวกัน ถ้าไม่มีให้ใช้ Unknown"
+    },
+    "DQ-04_zero_price": {
+      "action": "quarantine",
+      "reason": "Price = 0 ไม่ใช่รายการขายปกติ กักเข้า quarantine เพื่อกระทบยอด"
+    },
+    "DQ-05_negative_price": {
+      "action": "quarantine",
+      "reason": "Price < 0 เป็นรายการปรับปรุงผิดปกติ กักเข้า quarantine"
+    },
+    "DQ-06_non_5digit_stockcode": {
+      "action": "flag_only",
+      "reason": "รอจัดกลุ่ม 62 รหัสร่วมกับคนที่ 1 เพื่อแยกสินค้าจริงออกจากค่าธรรมเนียม/ทดสอบ"
+    },
+    "DQ-07_ambiguous_country": {
+      "action": "map_unknown",
+      "reason": "Unspecified / European Community ผูกกับ country_key = -1 (Unknown)"
+    },
+    "DQ-08_bad_debt_invoice_a": {
+      "action": "quarantine",
+      "reason": "ใบขึ้นต้น A (Adjust bad debt) ไม่ใช่การขาย กักเข้า quarantine"
+    },
+    "DQ-09_non_cancel_qty_le_zero": {
+      "action": "quarantine",
+      "reason": "Quantity <= 0 ที่ไม่ใช่ใบยกเลิก C เป็นข้อมูลเสีย/ปรับสต็อก กักเข้า quarantine"
+    },
+    "DQ-10_cancel_qty_gt_zero": {
+      "action": "quarantine",
+      "reason": "ใบยกเลิก C แต่ Quantity > 0 ขัดแย้งในตัวเอง กักเข้า quarantine"
+    }
+  }
+}
