@@ -24,15 +24,13 @@ FROM fact_sales_line f
 JOIN dim_date d ON f.date_key = d.date_key
 JOIN dim_product p ON f.product_key = p.product_key
 WHERE p.product_group = 'สินค้า'
-GROUP BY ROLLUP(d.year, d.quarter, d.month_key, d.is_full_month)
-ORDER BY d.year, d.quarter, d.month_key;
--- หมายเหตุ: สำหรับ SQLite ที่ไม่รองรับ ROLLUP syntax โดยตรง สามารถรันระดับเดือนแล้ว Group ต่อได้ดังนี้:
--- (Query มาตรฐานสำหรับ SQLite สำหรับ Q1)
+GROUP BY d.year,d.quarter,d.month_key,d.is_full_month
+UNION ALL
 SELECT
     d.year,
     d.quarter,
-    d.month_key,
-    d.is_full_month,
+    NULL AS month_key,
+    NULL AS is_full_month,
     ROUND(SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END), 2) AS gross_sales,
     ROUND(-SUM(CASE WHEN f.is_cancellation = 1 THEN f.line_amount ELSE 0 END), 2) AS cancel_amount,
     ROUND(SUM(f.line_amount), 2) AS net_sales,
@@ -46,42 +44,60 @@ FROM fact_sales_line f
 JOIN dim_date d ON f.date_key = d.date_key
 JOIN dim_product p ON f.product_key = p.product_key
 WHERE p.product_group = 'สินค้า'
-GROUP BY d.year, d.quarter, d.month_key, d.is_full_month
-ORDER BY d.month_key;
+GROUP BY d.year,d.quarter
+UNION ALL
+SELECT
+    d.year,
+    NULL AS quarter,
+    NULL AS month_key,
+    NULL AS is_full_month,
+    ROUND(SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END), 2) AS gross_sales,
+    ROUND(-SUM(CASE WHEN f.is_cancellation = 1 THEN f.line_amount ELSE 0 END), 2) AS cancel_amount,
+    ROUND(SUM(f.line_amount), 2) AS net_sales,
+    COUNT(DISTINCT CASE WHEN f.is_cancellation = 0 THEN f.invoice END) AS order_count,
+    ROUND(
+        SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END) /
+        NULLIF(COUNT(DISTINCT CASE WHEN f.is_cancellation = 0 THEN f.invoice END), 0),
+        2
+    ) AS avg_order_value
+FROM fact_sales_line f
+JOIN dim_date d ON f.date_key = d.date_key
+JOIN dim_product p ON f.product_key = p.product_key
+WHERE p.product_group = 'สินค้า'
+GROUP BY d.year
+ORDER BY 1,2,3;
 
--- ----------------------------------------------------------------------------
 -- Q2 [Window Function]: อันดับสินค้ายอดขายสูงสุด และสัดส่วนยอดขายสะสม (Pareto)
 -- ----------------------------------------------------------------------------
 WITH product_sales AS (
     SELECT
         p.stock_code,
         p.description,
-        SUM(CASE WHEN f.is_cancellation = 0 THEN f.quantity ELSE f.quantity END) AS net_quantity,
+        SUM(CASE WHEN f.is_cancellation = 0 THEN f.quantity ELSE 0 END) AS gross_quantity,
+        SUM(f.quantity) AS net_quantity,
         SUM(f.line_amount) AS net_sales
     FROM fact_sales_line f
     JOIN dim_product p ON f.product_key = p.product_key
     WHERE p.product_group = 'สินค้า'
     GROUP BY p.stock_code, p.description
-    HAVING SUM(f.line_amount) > 0
 )
 SELECT
     RANK() OVER (ORDER BY net_sales DESC) AS sales_rank,
     stock_code,
     description,
-    net_quantity,
+    gross_quantity, net_quantity,
     ROUND(net_sales, 2) AS net_sales,
     ROUND(net_sales * 100.0 / SUM(net_sales) OVER (), 4) AS sales_share_pct,
     ROUND(
-        SUM(net_sales) OVER (ORDER BY net_sales DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+        SUM(net_sales) OVER (ORDER BY net_sales DESC, stock_code ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
         * 100.0 / SUM(net_sales) OVER (),
         2
     ) AS cumulative_share_pct
 FROM product_sales
-ORDER BY sales_rank
-LIMIT 25;
+ORDER BY sales_rank, stock_code;
 
 -- ----------------------------------------------------------------------------
--- Q3 [Window Function]: ลูกค้าใหม่รายเดือน และสัดส่วนยอดขายจากลูกค้าเดิม (เริ่ม 2010-01)
+-- Q3 [Customer cohorts]: ลูกค้าใหม่รายเดือน และสัดส่วนยอดขายจากลูกค้าเดิม (เริ่ม 2010-01)
 -- ----------------------------------------------------------------------------
 WITH valid_customer_sales AS (
     SELECT
@@ -123,27 +139,19 @@ ORDER BY v.month_key;
 -- ----------------------------------------------------------------------------
 -- Q4 [Drill-down]: เปรียบเทียบตลาดต่างประเทศกับ UK (ภาพรวม -> ประเทศ)
 -- ----------------------------------------------------------------------------
-SELECT
-    co.country_name,
-    co.country_group,
-    COUNT(DISTINCT CASE WHEN c.customer_id IS NOT NULL THEN c.customer_id END) AS distinct_customers,
-    COUNT(DISTINCT CASE WHEN f.is_cancellation = 0 THEN f.invoice END) AS order_count,
-    ROUND(SUM(f.line_amount), 2) AS net_sales,
-    ROUND(
-        SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END) /
-        NULLIF(COUNT(DISTINCT CASE WHEN f.is_cancellation = 0 THEN f.invoice END), 0),
-        2
-    ) AS avg_order_value
-FROM fact_sales_line f
-JOIN dim_country co ON f.country_key = co.country_key
-JOIN dim_customer c ON f.customer_key = c.customer_key
-JOIN dim_product p ON f.product_key = p.product_key
-WHERE p.product_group = 'สินค้า'
-GROUP BY co.country_name, co.country_group
-ORDER BY net_sales DESC
-LIMIT 15;
+WITH yearly AS (
+ SELECT country_name,country_group,year,
+ COUNT(DISTINCT CASE WHEN is_cancellation=0 THEN customer_id END) AS distinct_customers,
+ COUNT(DISTINCT CASE WHEN is_cancellation=0 THEN invoice END) AS order_count,
+ ROUND(SUM(line_amount),2) AS net_sales,
+ ROUND(SUM(CASE WHEN is_cancellation=0 THEN line_amount ELSE 0 END)/NULLIF(COUNT(DISTINCT CASE WHEN is_cancellation=0 THEN invoice END),0),2) AS avg_order_value
+ FROM mart_sales WHERE product_group='สินค้า' AND year IN (2010,2011) AND month<=11
+ GROUP BY country_name,country_group,year
+)
+SELECT y.*,ROUND(100.0*(y.net_sales-p.net_sales)/NULLIF(p.net_sales,0),2) AS growth_pct
+FROM yearly y LEFT JOIN yearly p ON p.year=y.year-1 AND p.country_name=y.country_name
+ORDER BY y.year DESC,y.net_sales DESC;
 
--- ----------------------------------------------------------------------------
 -- Q5 [Pivot]: คำสั่งซื้อเฉลี่ยต่อวันที่มีรายการ แยกตามวันในสัปดาห์ x ช่วงเวลา
 -- ----------------------------------------------------------------------------
 WITH active_days_per_dow AS (
@@ -159,19 +167,20 @@ orders_by_dow_period AS (
     SELECT
         d.day_of_week_num,
         t.period_of_day,
-        COUNT(DISTINCT f.invoice) AS total_orders
+        COUNT(DISTINCT CASE WHEN f.is_cancellation=0 THEN f.invoice END) AS total_orders, SUM(f.line_amount) AS net
     FROM fact_sales_line f
     JOIN dim_date d ON f.date_key = d.date_key
     JOIN dim_time_of_day t ON f.time_key = t.time_key
     JOIN dim_product p ON f.product_key = p.product_key
     WHERE p.product_group = 'สินค้า'
-      AND f.is_cancellation = 0
     GROUP BY d.day_of_week_num, t.period_of_day
 )
 SELECT
     a.day_of_week_num,
     a.day_of_week_th,
     a.active_days,
+    ROUND(SUM(o.net)/a.active_days,2) AS avg_net_daily,
+    ROUND(SUM(CASE WHEN o.period_of_day='ก่อนเช้า' THEN o.total_orders ELSE 0 END)*1.0/a.active_days,2) AS avg_orders_early,
     ROUND(COALESCE(MAX(CASE WHEN o.period_of_day = 'เช้า (06:00-11:59)' THEN o.total_orders END), 0) * 1.0 / a.active_days, 2) AS avg_orders_morning,
     ROUND(COALESCE(MAX(CASE WHEN o.period_of_day = 'บ่าย (12:00-16:59)' THEN o.total_orders END), 0) * 1.0 / a.active_days, 2) AS avg_orders_afternoon,
     ROUND(COALESCE(MAX(CASE WHEN o.period_of_day = 'เย็น-ค่ำ (17:00-23:59)' THEN o.total_orders END), 0) * 1.0 / a.active_days, 2) AS avg_orders_evening
@@ -184,7 +193,7 @@ ORDER BY a.day_of_week_num;
 -- Q6 [Dice]: อัตรายกเลิกเฉพาะประเทศหลักในยุโรป x กลุ่มสินค้า x ช่วงปี 2011
 -- ----------------------------------------------------------------------------
 SELECT
-    co.country_name,
+    p.stock_code, co.country_name,
     d.month_key,
     COUNT(DISTINCT CASE WHEN f.is_cancellation = 1 THEN f.invoice END) AS cancel_invoices,
     ROUND(SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END), 2) AS gross_sales,
@@ -201,7 +210,7 @@ JOIN dim_product p ON f.product_key = p.product_key
 WHERE p.product_group = 'สินค้า'
   AND co.country_name IN ('United Kingdom', 'EIRE', 'Germany', 'France', 'Netherlands')
   AND d.month_key BETWEEN 201101 AND 201111
-GROUP BY co.country_name, d.month_key
+GROUP BY p.stock_code, co.country_name, d.month_key
 ORDER BY co.country_name, d.month_key;
 
 -- ----------------------------------------------------------------------------
@@ -261,7 +270,7 @@ ORDER BY month_key;
 -- ----------------------------------------------------------------------------
 -- Q8 [Slice + Drill-across + Window LAG]: ยอดขายลูกค้า UK หักเงินเฟ้อ (Eurostat HICP)
 -- ----------------------------------------------------------------------------
-WITH uk_known_cust_sales AS (
+WITH uk_sales AS (
     SELECT
         d.month_key,
         SUM(f.line_amount) AS uk_cust_net_sales
@@ -272,7 +281,6 @@ WITH uk_known_cust_sales AS (
     JOIN dim_product p ON f.product_key = p.product_key
     WHERE p.product_group = 'สินค้า'
       AND co.country_name = 'United Kingdom'
-      AND c.customer_id IS NOT NULL
     GROUP BY d.month_key
 ),
 uk_hicp AS (
@@ -293,7 +301,7 @@ adjusted AS (
         (s.uk_cust_net_sales / h.hicp_uk_2015_100) * 100.0 AS real_sales_2015_prices,
         LAG(s.uk_cust_net_sales, 12) OVER (ORDER BY s.month_key) AS nominal_prev_yr,
         LAG((s.uk_cust_net_sales / h.hicp_uk_2015_100) * 100.0, 12) OVER (ORDER BY s.month_key) AS real_prev_yr
-    FROM uk_known_cust_sales s
+    FROM uk_sales s
     JOIN uk_hicp h ON s.month_key = h.month_key
 )
 SELECT
