@@ -1,6 +1,6 @@
 import re
 import sqlite3
-from datetime import datetime
+from cs443_checks import verify
 from pathlib import Path
 import pandas as pd
 
@@ -41,58 +41,6 @@ def classify_non_5digit_code(code: str, sample_desc: str) -> str:
         return "ปรับยอด"
     # รหัสสินค้าจริงที่ไม่ขึ้นต้นด้วยเลข 5 หลัก เช่น DCGS*, GIFT*, PADS, SP1002
     return "สินค้า"
-
-
-def apply_final_d06_and_prepare_clean_sales(conn: sqlite3.Connection) -> pd.DataFrame:
-    print("[1/7] ปรับปรุงกฎ DQ ตามมติกลุ่ม D-06 (SOURCE_INVENTORY.md)...")
-    df_stg = pd.read_sql("SELECT * FROM stg_uci_sales", conn)
-    assert len(df_stg) == 1_044_848, f"stg_uci_sales ต้องมี 1,044,848 แถว แต่พบ {len(df_stg)}"
-
-    run_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    biz_cols = ["invoice", "stock_code", "description", "quantity", "invoice_date", "price", "customer_id", "country"]
-
-    # กฎกัก/ลบตามมติ D-06 (ให้ stg_uci_sales = fact_sales_line + err_sales เป๊ะ)
-    m_dup = df_stg.duplicated(subset=biz_cols, keep="first")
-    m_zero_price = (~m_dup) & (df_stg["price"] == 0)
-    m_cancel_pos = (~m_dup) & (~m_zero_price) & df_stg["invoice"].fillna("").str.startswith("C") & (df_stg["quantity"] > 0)
-
-    err_mask = m_dup | m_zero_price | m_cancel_pos
-    err_reason = pd.Series("", index=df_stg.index)
-    err_reason = err_reason.where(~m_dup, "DQ-01: Exact duplicate row (D-06 ลบแถวซ้ำเก็บแถวแรก)")
-    err_reason = err_reason.where(~m_zero_price, "DQ-04/09: Price = 0 (รวมแถว Quantity <= 0 ที่ไม่ใช่ใบยกเลิก)")
-    err_reason = err_reason.where(~m_cancel_pos, "DQ-10: ใบยกเลิก (C) แต่ Quantity > 0")
-
-    df_err = df_stg[err_mask].copy()
-    df_err["error_reason"] = err_reason[err_mask]
-    df_err.to_sql("err_sales", conn, if_exists="replace", index=False)
-    df_err.to_sql("quarantine_uci_sales", conn, if_exists="replace", index=False)
-
-    # บันทึก dq_log ฉบับมติกลุ่ม D-06
-    dq_records = [
-        (run_ts, "DQ-01", "Uniqueness", "แถวซ้ำทั้งแถว", int(df_stg.duplicated(subset=biz_cols, keep="first").sum()), "quarantine_dedup", "ลบแถวซ้ำส่วนเกิน เก็บแถวแรก (กักไว้ใน err_sales เพื่อกระทบยอด)"),
-        (run_ts, "DQ-02", "Completeness", "Customer ID ว่าง", int(df_stg["customer_id"].isna().sum()), "map_unknown", "เก็บไว้ ผูกกับลูกค้า Unknown (-1)"),
-        (run_ts, "DQ-03", "Completeness", "Description ว่าง", int((df_stg["description"].isna() | (df_stg["description"].str.strip() == "")).sum()), "impute_mode", "เติมชื่อหลักของรหัสเดียวกัน ถ้าไม่มีใช้ 'ไม่ทราบชื่อ'"),
-        (run_ts, "DQ-04", "Validity", "Price = 0", int((df_stg["price"] == 0).sum()), "quarantine", "กักไว้ใน err_sales"),
-        (run_ts, "DQ-05", "Validity", "Price ติดลบ (ใบ A ปรับหนี้สูญ)", int((df_stg["price"] < 0).sum()), "group_adjust", "เก็บในกลุ่ม 'ปรับยอด' ไม่นับใน KPI ขาย"),
-        (run_ts, "DQ-06", "Validity", "StockCode ไม่ขึ้นต้นด้วยเลข 5 หลัก", int((~df_stg["stock_code"].fillna("").str.match(r"^\d{5}")).sum()), "ref_group", "จัดกลุ่ม 62 รหัสด้วย ref_stock_code_group"),
-        (run_ts, "DQ-07", "Validity", "Country เป็น Unspecified หรือ European Community", int(df_stg["country"].isin(["Unspecified", "European Community"]).sum()), "map_unknown", "ผูกกับประเทศ Unknown (-1)"),
-        (run_ts, "DQ-09", "Consistency", "Quantity <= 0 ที่ไม่ใช่ใบยกเลิก (C)", int(((df_stg["quantity"] <= 0) & (~df_stg["invoice"].fillna("").str.startswith("C"))).sum()), "quarantine_via_price0", "กักไว้ด้วยกฎ Price = 0"),
-        (run_ts, "DQ-10", "Consistency", "ใบยกเลิก (C) ที่ Quantity > 0", int((df_stg["invoice"].fillna("").str.startswith("C") & (df_stg["quantity"] > 0)).sum()), "quarantine", "กักไว้ใน err_sales"),
-    ]
-    df_dq_log = pd.DataFrame(
-        dq_records,
-        columns=["run_timestamp", "rule_id", "dimension", "rule_description", "affected_rows", "action_taken", "reason"],
-    )
-    df_dq_log.to_sql("dq_log", conn, if_exists="replace", index_label="log_id")
-
-    df_clean = df_stg[~err_mask].copy()
-
-    # D-06: ใบแจ้งหนี้ที่มีหลายวันเวลา (83 ใบ) -> ใช้วันเวลาแรกของใบ
-    first_inv_dt = df_clean.groupby("invoice")["invoice_date"].transform("min")
-    df_clean["invoice_date_clean"] = first_inv_dt
-
-    print(f"   - Staging: {len(df_stg):,} | err_sales: {len(df_err):,} | Clean พร้อมเข้า Fact: {len(df_clean):,}")
-    return df_clean
 
 
 def build_static_dimensions(df_clean: pd.DataFrame, conn: sqlite3.Connection) -> dict:
@@ -138,6 +86,8 @@ def build_static_dimensions(df_clean: pd.DataFrame, conn: sqlite3.Connection) ->
             period = "เช้า (06:00-11:59)"
         elif 12 <= h <= 16:
             period = "บ่าย (12:00-16:59)"
+        elif h < 6:
+            period = "ก่อนเช้า"
         else:
             period = "เย็น-ค่ำ (17:00-23:59)"
         time_rows.append({
@@ -243,12 +193,13 @@ def build_dim_product(df_clean: pd.DataFrame, conn: sqlite3.Connection) -> dict:
     }]
     product_map = {}
 
+    mapping = pd.read_csv(REF_STOCK_CSV, dtype=str).set_index("stock_code")["product_group"].to_dict()
     for idx, code in enumerate(all_codes, start=1):
         desc = primary_desc_map.get(code, "ไม่ทราบชื่อ")
         if re.match(r"^\d{5}", code):
             grp = "สินค้า"
         else:
-            grp = classify_non_5digit_code(code, desc)
+            grp = mapping.get(code, classify_non_5digit_code(code, desc))
             ref_rows.append({
                 "stock_code": code,
                 "primary_description": desc,
@@ -264,8 +215,8 @@ def build_dim_product(df_clean: pd.DataFrame, conn: sqlite3.Connection) -> dict:
         product_map[code] = idx
 
     df_ref = pd.DataFrame(ref_rows)
-    REF_STOCK_CSV.parent.mkdir(parents=True, exist_ok=True)
-    df_ref.to_csv(REF_STOCK_CSV, index=False, encoding="utf-8-sig")
+
+    df_ref.to_csv(EXPORT_DIR / "product_review.csv", index=False, encoding="utf-8-sig")
     df_ref.to_sql("ref_stock_code_group", conn, if_exists="replace", index=False)
 
     df_dim_prod = pd.DataFrame(prod_rows)
@@ -345,6 +296,8 @@ def build_facts_and_reconcile(
 
     dt_series = pd.to_datetime(df_clean["invoice_date_clean"])
     df_fact = pd.DataFrame({
+        "source_sheet": df_clean["source_sheet"],
+        "source_row": df_clean["source_row"],
         "invoice": df_clean["invoice"],
         "date_key": dt_series.dt.strftime("%Y%m%d").astype(int),
         "time_key": dt_series.dt.hour.astype(int),
@@ -374,7 +327,8 @@ def build_facts_and_reconcile(
         how="left",
     )
     matched = merged[(merged["_inv_dt"] >= merged["valid_from"]) & (merged["_inv_dt"] < merged["valid_to"])]
-    matched = matched.drop_duplicates(subset=["_orig_idx"], keep="first")
+    if matched["_orig_idx"].duplicated().any() or len(matched) != len(df_known):
+        raise ValueError("Customer version missing or overlapping")
     ck_map = dict(zip(matched["_orig_idx"], matched["customer_key"]))
 
     df_fact["customer_key"] = -1
@@ -419,7 +373,9 @@ def build_facts_and_reconcile(
             "indicator_value": float(r["value"]),
         })
 
-    df_market = pd.DataFrame(market_rows).drop_duplicates(subset=["month_key", "country_key", "indicator_key"])
+    df_market = pd.DataFrame(market_rows)
+    if df_market.duplicated(["month_key","country_key","indicator_key"]).any():
+        raise ValueError("Duplicate market observation")
     df_market.insert(0, "market_monthly_key", range(1, len(df_market) + 1))
     df_market.to_sql("fact_market_monthly", conn, if_exists="replace", index=False)
 
@@ -499,7 +455,7 @@ def build_mart_aggregate_and_run_olap(conn: sqlite3.Connection) -> None:
             SUM(f.quantity) AS net_quantity,
             ROUND(SUM(CASE WHEN f.is_cancellation = 0 THEN f.line_amount ELSE 0 END), 2) AS gross_sales,
             ROUND(-SUM(CASE WHEN f.is_cancellation = 1 THEN f.line_amount ELSE 0 END), 2) AS cancel_amount,
-            ROUND(SUM(f.line_amount), 2) AS net_sales
+            ROUND(SUM(f.line_amount), 3) AS net_sales
         FROM fact_sales_line f
         JOIN dim_date d ON f.date_key = d.date_key
         JOIN dim_product p ON f.product_key = p.product_key
@@ -513,6 +469,7 @@ def build_mart_aggregate_and_run_olap(conn: sqlite3.Connection) -> None:
     assert abs(fact_net - agg_net) < 1.0, f"Aggregate mismatch: {fact_net} vs {agg_net}"
     print(f"   - [PASS] สร้าง mart_sales และ agg_sales_month_country_product_group สำเร็จ (ยอดรวม £{agg_net:,.2f})")
 
+    verify(conn, EXPORT_DIR)
     # Export CSV ของทุกตาราง Fact และ Dimension ตามข้อกำหนดการส่งงาน
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     tables_to_export = [
@@ -527,8 +484,9 @@ def build_mart_aggregate_and_run_olap(conn: sqlite3.Connection) -> None:
 
 
 def main():
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB_PATH) as conn:
-        df_clean = apply_final_d06_and_prepare_clean_sales(conn)
+        df_clean = pd.read_sql("SELECT * FROM clean_sales", conn)
         static_dims = build_static_dimensions(df_clean, conn)
         product_map = build_dim_product(df_clean, conn)
         df_dim_cust = build_dim_customer_scd2(df_clean, conn)

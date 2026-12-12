@@ -9,8 +9,8 @@
   },
   "d06_policies": {
     "DQ-01_exact_duplicates": {
-      "action": "flag_only",
-      "reason": "รอมติ D-06: นับจำนวนลง dq_log ไว้ก่อน ยังไม่ตัดออกจนกว่ากลุ่มจะยืนยัน"
+      "action": "quarantine",
+      "reason": "D-06 เก็บแถวแรก กักสำเนาที่ซ้ำทั้ง 8 คอลัมน์ธุรกิจ"
     },
     "DQ-02_null_customer_id": {
       "action": "map_unknown",
@@ -25,20 +25,20 @@
       "reason": "Price = 0 ไม่ใช่รายการขายปกติ กักเข้า quarantine เพื่อกระทบยอด"
     },
     "DQ-05_negative_price": {
-      "action": "quarantine",
-      "reason": "Price < 0 เป็นรายการปรับปรุงผิดปกติ กักเข้า quarantine"
+      "action": "group_adjust",
+      "reason": "เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า"
     },
     "DQ-06_non_5digit_stockcode": {
-      "action": "flag_only",
-      "reason": "รอจัดกลุ่ม 62 รหัสร่วมกับคนที่ 1 เพื่อแยกสินค้าจริงออกจากค่าธรรมเนียม/ทดสอบ"
+      "action": "ref_group",
+      "reason": "จัดกลุ่มด้วยตาราง ref_stock_code_group"
     },
     "DQ-07_ambiguous_country": {
       "action": "map_unknown",
       "reason": "Unspecified / European Community ผูกกับ country_key = -1 (Unknown)"
     },
     "DQ-08_bad_debt_invoice_a": {
-      "action": "quarantine",
-      "reason": "ใบขึ้นต้น A (Adjust bad debt) ไม่ใช่การขาย กักเข้า quarantine"
+      "action": "group_adjust",
+      "reason": "เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า"
     },
     "DQ-09_non_cancel_qty_le_zero": {
       "action": "quarantine",
