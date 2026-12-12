@@ -45,6 +45,12 @@ def extract_stage_uci(excel_path: str, conn: sqlite3.Connection) -> pd.DataFrame
     df_0910 = frames[0].copy()
     dt_0910 = pd.to_datetime(df_0910["InvoiceDate"])
     overlap_mask = (dt_0910 >= "2010-12-01") & (dt_0910 < "2010-12-10")
+    overlap = frames[1][frames[1]["InvoiceDate"] < "2010-12-10"]
+    cols = list(df_0910.columns[:8])
+    def fingerprints(frame):
+        return sorted(pd.util.hash_pandas_object(frame[cols].astype("string"), index=False))
+    if fingerprints(df_0910[overlap_mask]) != fingerprints(overlap):
+        raise ValueError("UCI overlap differs across sheets")
     df_0910_clean = df_0910[~overlap_mask]
 
     df_all = pd.concat([df_0910_clean, frames[1]], ignore_index=True)
@@ -235,6 +241,13 @@ def run_dq_and_quarantine(df_uci: pd.DataFrame, cfg: dict, conn: sqlite3.Connect
     df_quarantine["quarantine_reason"] = quarantine_reasons[quarantine_mask].str.rstrip("; ")
     df_quarantine.to_sql("quarantine_uci_sales", conn, if_exists="replace", index=False)
 
+    df_quarantine.to_sql("err_sales", conn, if_exists="replace", index=False)
+    conn.execute("CREATE UNIQUE INDEX err_origin ON err_sales(source_sheet,source_row)")
+    conn.execute("DROP VIEW IF EXISTS clean_sales")
+    conn.execute("""CREATE VIEW clean_sales AS SELECT s.*,
+        MIN(invoice_date) OVER (PARTITION BY invoice) AS invoice_date_clean
+        FROM stg_uci_sales s WHERE NOT EXISTS (
+        SELECT 1 FROM err_sales e WHERE e.source_sheet=s.source_sheet AND e.source_row=s.source_row)""")
     print("\n=== สรุปผล DQ Log ===")
     print(df_dq_log[["rule_id", "dimension", "affected_rows", "action_taken"]].to_string(index=False))
     print(f"\nรวมแถวที่ถูกกักลง quarantine_uci_sales: {len(df_quarantine):,} แถว")
