@@ -56,3 +56,7 @@ models/experiments/*
 # AWS build output and OpenTofu working dir/state (infra/setup.sh)
 infra/build/
 infra/live/
+
+# CS443 generated warehouse, extracts and submission package
+data/warehouse/
+CS443_Person3_4.zip
