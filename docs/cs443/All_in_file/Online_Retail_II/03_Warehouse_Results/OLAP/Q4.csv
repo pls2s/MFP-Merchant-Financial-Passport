@@ -1,0 +1,77 @@
+﻿country_name,country_group,year,distinct_customers,order_count,net_sales,avg_order_value,growth_pct
+United Kingdom,UK,2011,3769,15717,7192714.96,473.92,0.19
+Netherlands,Eurostat_Other,2011,8,87,262997.04,3027.66,6.23
+EIRE,Eurostat_Other,2011,3,255,243577.03,996.18,-25.04
+Germany,Eurostat_Other,2011,92,397,181191.52,466.28,9.48
+France,Eurostat_Other,2011,83,345,167195.97,491.08,57.2
+Australia,Other,2011,9,53,135984.9,2587.52,363.96
+Switzerland,Other,2011,21,48,51258.13,1080.01,28.26
+Spain,Eurostat_Other,2011,28,82,49799.49,655.06,96.73
+Belgium,Eurostat_Other,2011,25,89,33782.62,382.46,71.94
+Sweden,Eurostat_Other,2011,8,31,32520.11,1056.66,-33.52
+Japan,Other,2011,8,16,27831.65,1856.96,513.61
+Norway,Other,2011,10,27,25760.14,960.07,347.58
+Portugal,Eurostat_Other,2011,17,40,22409.4,562.17,30.78
+Channel Islands,Other,2011,8,23,19418.71,847.2,-7.4
+Denmark,Other,2011,8,16,16753.74,1057.68,-61.89
+Finland,Other,2011,11,36,16580.06,461.65,162.47
+Italy,Eurostat_Other,2011,12,32,14442.39,467.79,15.06
+Cyprus,Other,2011,8,13,11347.94,890.78,46.73
+Hong Kong,Other,2011,0,7,9733.24,1392.03,148.15
+Singapore,Other,2011,1,4,9120.39,2280.1,125.88
+Israel,Other,2011,3,8,8129.41,1016.18,154.09
+Austria,Other,2011,10,15,8038.08,537.49,-14.99
+Poland,Other,2011,6,18,6604.98,373.69,152.58
+Unknown,Unknown,2011,5,16,5891.69,368.76,-4.42
+Greece,Other,2011,3,4,3879.53,969.88,-71.52
+Iceland,Other,2011,1,5,3373.39,674.68,451.63
+Canada,Other,2011,4,5,3115.44,623.09,156.06
+Malta,Other,2011,2,5,2011.28,414.12,-25.14
+United Arab Emirates,Other,2011,2,2,1864.78,932.39,-74.4
+Lebanon,Other,2011,1,1,1693.88,1693.88,700.13
+Brazil,Other,2011,1,1,1143.6,1143.6,326.29
+USA,Other,2011,3,3,1115.64,898.38,-72.85
+RSA,Other,2011,1,1,1002.31,1002.31,-57.65
+Czech Republic,Other,2011,1,2,671.72,393.37,
+Bahrain,Other,2011,2,2,342.66,274.2,-85.19
+Saudi Arabia,Other,2011,1,1,131.17,145.92,
+United Kingdom,UK,2010,3804,16700,7178775.2,440.15,
+EIRE,Eurostat_Other,2010,3,280,324958.65,1191.49,
+Netherlands,Eurostat_Other,2010,22,117,247570.16,2143.92,
+Germany,Eurostat_Other,2010,65,293,165499.81,577.27,
+France,Eurostat_Other,2010,43,203,106357.56,594.7,
+Sweden,Eurostat_Other,2010,15,64,48918.96,768.83,
+Denmark,Other,2010,9,22,43964.99,2174.8,
+Switzerland,Other,2010,14,34,39965.61,1190.87,
+Australia,Other,2010,14,31,29309.4,949.2,
+Spain,Eurostat_Other,2010,22,51,25314.08,672.67,
+Channel Islands,Other,2010,11,28,20970.04,822.99,
+Belgium,Eurostat_Other,2010,16,43,19648.33,459.96,
+Portugal,Eurostat_Other,2010,17,33,17134.94,533.99,
+Greece,Other,2010,4,12,13624.02,1139.56,
+Italy,Eurostat_Other,2010,11,23,12552.26,551.95,
+Austria,Other,2010,10,21,9454.94,458.86,
+Cyprus,Other,2010,7,17,7734.02,457.38,
+United Arab Emirates,Other,2010,3,9,7283.83,876.75,
+Finland,Other,2010,6,13,6317.04,489.7,
+Unknown,Unknown,2010,4,11,6164.22,562.38,
+Norway,Other,2010,3,6,5755.41,959.24,
+Japan,Other,2010,5,14,4535.73,400.54,
+USA,Other,2010,5,11,4108.77,394.51,
+Singapore,Other,2010,1,4,4037.77,1009.44,
+Hong Kong,Other,2010,0,2,3922.26,1961.13,
+Lithuania,Other,2010,1,2,3231.62,1615.81,
+Israel,Other,2010,2,2,3199.4,1599.7,
+Thailand,Other,2010,1,2,3070.54,1535.27,
+Malta,Other,2010,1,2,2686.75,1343.38,
+Poland,Other,2010,2,8,2614.97,358.48,
+RSA,Other,2010,1,2,2366.72,1183.36,
+Bahrain,Other,2010,2,7,2313.15,336.52,
+Bermuda,Other,2010,0,1,1253.14,1253.14,
+Canada,Other,2010,1,2,1216.66,608.33,
+Korea,Other,2010,2,2,949.82,559.25,
+Iceland,Other,2010,1,1,611.53,611.53,
+West Indies,Other,2010,1,1,536.41,536.41,
+Brazil,Other,2010,1,1,268.27,268.27,
+Lebanon,Other,2010,0,1,211.7,211.7,
+Nigeria,Other,2010,1,1,112.57,112.57,

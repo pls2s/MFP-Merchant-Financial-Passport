@@ -1,0 +1,63 @@
+﻿stock_code,staging_rows,disposition
+ADJUST,67,ปรับยอด
+ADJUST2,3,ปรับยอด
+AMAZONFEE,36,ปรับยอด
+B,6,ปรับยอด
+BANK CHARGES,100,ปรับยอด
+C2,277,ค่าธรรมเนียมและค่าส่ง
+C3,1,quarantine only
+CRUK,16,ปรับยอด
+D,173,ปรับยอด
+DCGS0003,14,สินค้า
+DCGS0004,5,สินค้า
+DCGS0006,1,quarantine only
+DCGS0016,1,quarantine only
+DCGS0027,1,quarantine only
+DCGS0036,1,quarantine only
+DCGS0037,2,สินค้า
+DCGS0039,1,quarantine only
+DCGS0041,1,สินค้า
+DCGS0044,1,สินค้า
+DCGS0053,1,quarantine only
+DCGS0055,1,quarantine only
+DCGS0056,1,quarantine only
+DCGS0057,1,quarantine only
+DCGS0058,31,สินค้า
+DCGS0059,1,quarantine only
+DCGS0060,1,quarantine only
+DCGS0062,2,สินค้า
+DCGS0066N,4,สินค้า
+DCGS0066P,1,quarantine only
+DCGS0067,1,quarantine only
+DCGS0068,3,สินค้า
+DCGS0069,6,สินค้า
+DCGS0070,3,สินค้า
+DCGS0071,1,quarantine only
+DCGS0072,4,สินค้า
+DCGS0073,1,quarantine only
+DCGS0074,1,quarantine only
+DCGS0075,1,สินค้า
+DCGS0076,14,สินค้า
+DCGSLBOY,1,quarantine only
+DCGSLGIRL,1,quarantine only
+DCGSSBOY,23,สินค้า
+DCGSSGIRL,25,สินค้า
+DOT,1425,ค่าธรรมเนียมและค่าส่ง
+GIFT,1,quarantine only
+M,1398,ปรับยอด
+PADS,19,สินค้า
+POST,2086,ค่าธรรมเนียมและค่าส่ง
+S,102,ปรับยอด
+SP1002,3,สินค้า
+TEST001,15,ทดสอบ
+TEST002,2,ทดสอบ
+gift_0001_10,16,สินค้า
+gift_0001_20,29,สินค้า
+gift_0001_30,29,สินค้า
+gift_0001_40,7,สินค้า
+gift_0001_50,8,สินค้า
+gift_0001_60,2,quarantine only
+gift_0001_70,3,สินค้า
+gift_0001_80,4,สินค้า
+gift_0001_90,2,quarantine only
+m,5,ปรับยอด

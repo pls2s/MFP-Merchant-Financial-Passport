@@ -1,0 +1,5 @@
+﻿indicator_key,source_name,indicator_code,indicator_name,unit,seasonal_adjustment,geographic_coverage
+-1,Unknown,UNKNOWN,Unknown Indicator,Unknown,Unknown,Unknown
+1,Eurostat,CP00,HICP - All-items consumer price index (2015=100),"Index, 2015=100",NSA,10 European countries including UK
+2,ONS,J596,Non-store retailing value index (NSA),Index,NSA,Great Britain (excludes Northern Ireland)
+3,ONS,J4MC,Internet sales as a proportion of all retailing (%),Percent (%),NSA,Great Britain (excludes Northern Ireland)

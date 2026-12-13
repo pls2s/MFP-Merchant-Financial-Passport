@@ -1,0 +1,10 @@
+{
+  "j596.csv": {
+    "url": "https://www.ons.gov.uk/generator?format=csv&uri=/businessindustryandtrade/retailindustry/timeseries/j596/drsi",
+    "downloaded": "2026-12-14"
+  },
+  "j4mc.csv": {
+    "url": "https://www.ons.gov.uk/generator?format=csv&uri=/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi",
+    "downloaded": "2026-12-14"
+  }
+}
