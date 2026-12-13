@@ -1,0 +1,10 @@
+{
+  "ei_bsco_m.json": {
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsco_m?indic=BS-CSMCI&s_adj=SA&geo=UK&geo=IE&geo=DE&geo=FR&geo=NL&geo=ES&geo=BE&geo=PT&geo=SE&geo=IT&sinceTimePeriod=2009-12&untilTimePeriod=2011-12&lang=EN",
+    "downloaded": "2026-12-14"
+  },
+  "prc_hicp_midx.json": {
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_midx?unit=I15&coicop=CP00&geo=UK&geo=IE&geo=DE&geo=FR&geo=NL&geo=ES&geo=BE&geo=PT&geo=SE&geo=IT&sinceTimePeriod=2009-12&untilTimePeriod=2011-12&lang=EN",
+    "downloaded": "2026-12-14"
+  }
+}

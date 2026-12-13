@@ -1,0 +1,43 @@
+﻿country_key,country_name,eurostat_geo,country_group
+-1,Unknown,,Unknown
+1,Australia,,Other
+2,Austria,,Other
+3,Bahrain,,Other
+4,Belgium,BE,Eurostat_Other
+5,Bermuda,,Other
+6,Brazil,,Other
+7,Canada,,Other
+8,Channel Islands,,Other
+9,Cyprus,,Other
+10,Czech Republic,,Other
+11,Denmark,,Other
+12,EIRE,IE,Eurostat_Other
+13,Finland,,Other
+14,France,FR,Eurostat_Other
+15,Germany,DE,Eurostat_Other
+16,Greece,,Other
+17,Hong Kong,,Other
+18,Iceland,,Other
+19,Israel,,Other
+20,Italy,IT,Eurostat_Other
+21,Japan,,Other
+22,Korea,,Other
+23,Lebanon,,Other
+24,Lithuania,,Other
+25,Malta,,Other
+26,Netherlands,NL,Eurostat_Other
+27,Nigeria,,Other
+28,Norway,,Other
+29,Poland,,Other
+30,Portugal,PT,Eurostat_Other
+31,RSA,,Other
+32,Saudi Arabia,,Other
+33,Singapore,,Other
+34,Spain,ES,Eurostat_Other
+35,Sweden,SE,Eurostat_Other
+36,Switzerland,,Other
+37,Thailand,,Other
+38,USA,,Other
+39,United Arab Emirates,,Other
+40,United Kingdom,UK,UK
+41,West Indies,,Other

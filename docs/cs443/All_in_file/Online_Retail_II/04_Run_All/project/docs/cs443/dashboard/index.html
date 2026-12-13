@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ยอดขายร้านค้าออนไลน์ | CS443</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#192e2c;background:#f5f3ed;font-size:15px}
+*{box-sizing:border-box}body{margin:0}main{max-width:1440px;margin:auto;padding:32px clamp(16px,4vw,60px) 48px}
+header{padding:28px clamp(18px,4vw,44px);border-radius:22px;background:#123e38;color:#fff}
+h1{font-size:clamp(28px,5vw,52px);margin:0 0 10px}h2{font-size:19px;margin:0 0 6px}p{margin:0;line-height:1.55}header p{color:#d0e7dc}
+form,.cards,article{background:#fff;border:1px solid #dddcd3;border-radius:14px}
+form{margin:18px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px}
+label{display:grid;gap:4px;font-weight:650}.check{display:flex;align-items:center;min-height:40px}
+select,button{font:inherit;border:1px solid #a6b9b1;border-radius:8px;background:white;padding:8px;min-height:40px;color:inherit}button{cursor:pointer}button:hover{background:#e4efe8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;padding:18px;margin:0 0 18px}
+.cards strong{display:block;font-size:24px;margin-top:4px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:18px;min-width:0;break-inside:avoid}article p,footer{color:#48615e;font-size:13px}.plot{height:285px;margin-top:6px;overflow:hidden}
+footer{margin-top:18px}.notice{margin-bottom:12px}.empty{padding:70px 10px;color:#48615e;text-align:center}
+@media(max-width:820px){.charts{grid-template-columns:1fr}}
+@media print{main{padding:0}.charts{grid-template-columns:repeat(2,minmax(0,1fr))}header,.cards,article{print-color-adjust:exact}.modebar{display:none!important}}
+</style>
+</head>
+<body><main>
+<header><h1>ยอดขายร้านค้าออนไลน์</h1><p>Online Retail II · คลังข้อมูล CS443 · ธันวาคม 2009 – ธันวาคม 2011 · สกุลเงิน GBP</p></header>
+<form id="filters">
+<label>ประเทศ<select id="country"></select></label>
+<label>ตั้งแต่เดือน<select id="start"></select></label>
+<label>ถึงเดือน<select id="end"></select></label>
+<label class="check"><input type="checkbox" id="partial"> รวมเดือนที่ข้อมูลไม่เต็ม</label>
+<button id="reset" type="button">ล้างตัวกรอง</button>
+</form>
+<p id="status" class="notice" role="status"></p>
+<section id="cards" class="cards" aria-label="ตัวชี้วัด"></section>
+<section class="charts" aria-label="ผลวิเคราะห์">
+<article><h2>Q1 ยอดขายสุทธิตามเวลา</h2><p>เปรียบเทียบยอดรวมรายเดือนและรายไตรมาสตามช่วงที่เลือก</p><div class="plot" id="Q1"></div></article>
+<article><h2>Q2 สินค้าที่สร้างยอดสุทธิสูงสุด</h2><p>10 อันดับพร้อมสัดส่วนสะสมเทียบกับยอดสุทธิสินค้าทั้งหมดในช่วงที่เลือก</p><div class="plot" id="Q2"></div></article>
+<article><h2>Q3 ลูกค้าใหม่และลูกค้าเดิม</h2><p>เฉพาะลูกค้าที่ระบุรหัสได้ เดือนแรกอิงประวัติทั้งชุดข้อมูล</p><div class="plot" id="Q3"></div></article>
+<article><h2>Q4 เปรียบเทียบตลาดต่างประเทศ</h2><p>ยอดต่อคำสั่งซื้อ ม.ค.–พ.ย. 2010 และ 2011 เลือกประเทศเพื่อเทียบกับ UK</p><div class="plot" id="Q4"></div></article>
+<article><h2>Q5 คำสั่งซื้อตามวันและช่วงเวลา</h2><p>คำสั่งซื้อเฉลี่ยต่อวันปฏิทินที่มีรายการในชุดข้อมูล ตัวอย่างวันเสาร์มีเพียง 1 วัน</p><div class="plot" id="Q5"></div></article>
+<article><h2>Q6 กลุ่มที่มีอัตรายกเลิกสูง</h2><p>10 กลุ่มตามเดือน ประเทศ และสินค้า ในห้าประเทศตาม SQL ช่วง ม.ค.–พ.ย. 2011</p><div class="plot" id="Q6"></div></article>
+<article><h2>Q7 ยอด UK เทียบตลาด Great Britain</h2><p>กราฟเฉพาะ UK · เทียบ YoY กับ J596 และแสดง J4MC ในรายละเอียดเมื่อชี้กราฟ</p><div class="plot" id="Q7"></div></article>
+<article><h2>Q8 ยอด UK หลังปรับเงินเฟ้อ</h2><p>กราฟเฉพาะ UK · เทียบ YoY ก่อนและหลังปรับด้วย HICP ฐานปี 2015</p><div class="plot" id="Q8"></div></article>
+</section>
+<footer>แหล่งข้อมูล: UCI Online Retail II, Eurostat HICP CP00 และ ONS J596/J4MC · ธันวาคม 2011 มีข้อมูลถึงวันที่ 9 · ยอดขายแสดงมูลค่าธุรกรรม</footer>
+<noscript>เปิด JavaScript เพื่อใช้ตัวกรองและกราฟ</noscript>
+</main>
+<script>/* PLOTLY */</script>
+<script>const data = /* DATA */;</script>
+<script>/* DASHBOARD */</script>
+</body></html>
