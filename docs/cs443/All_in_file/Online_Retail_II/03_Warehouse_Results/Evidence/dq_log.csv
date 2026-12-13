@@ -1,11 +1,11 @@
 ﻿log_id,run_timestamp,rule_id,dimension,rule_description,affected_rows,action_taken,reason
-0,2026-12-14 00:14:48,DQ-01,Uniqueness,Exact duplicate rows (ทุกคอลัมน์ธุรกิจซ้ำกัน),11812,quarantine,D-06 เก็บแถวแรก กักสำเนาที่ซ้ำทั้ง 8 คอลัมน์ธุรกิจ
-1,2026-12-14 00:14:48,DQ-02,Completeness,Customer ID เป็นค่าว่าง,235287,map_unknown,เก็บธุรกรรมไว้คำนวณยอดขายรวม และผูกกับ customer_key = -1 (Unknown)
-2,2026-12-14 00:14:48,DQ-03,Completeness,Description เป็นค่าว่าง,4275,impute_or_unknown,ใช้ชื่อหลักของ stock_code เดียวกัน ถ้าไม่มีให้ใช้ Unknown
-3,2026-12-14 00:14:48,DQ-04,Validity,Price เท่ากับ 0,6024,quarantine,Price = 0 ไม่ใช่รายการขายปกติ กักเข้า quarantine เพื่อกระทบยอด
-4,2026-12-14 00:14:48,DQ-05,Validity,Price ติดลบ (< 0),5,group_adjust,เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า
-5,2026-12-14 00:14:48,DQ-06,Validity,StockCode ไม่ขึ้นต้นด้วยตัวเลข 5 หลัก,5992,ref_group,จัดกลุ่มด้วยตาราง ref_stock_code_group
-6,2026-12-14 00:14:48,DQ-07,Validity,Country เป็น Unspecified หรือ European Community,817,map_unknown,Unspecified / European Community ผูกกับ country_key = -1 (Unknown)
-7,2026-12-14 00:14:48,DQ-08,Consistency,ใบแจ้งหนี้ขึ้นต้นด้วย A (ปรับหนี้สูญ),6,group_adjust,เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า
-8,2026-12-14 00:14:48,DQ-09,Consistency,Quantity <= 0 ที่ไม่ใช่ใบยกเลิก (C),3393,quarantine,Quantity <= 0 ที่ไม่ใช่ใบยกเลิก C เป็นข้อมูลเสีย/ปรับสต็อก กักเข้า quarantine
-9,2026-12-14 00:14:48,DQ-10,Consistency,ใบยกเลิก (C) แต่ Quantity > 0,1,quarantine,ใบยกเลิก C แต่ Quantity > 0 ขัดแย้งในตัวเอง กักเข้า quarantine
+0,2026-12-14 03:09:07,DQ-01,Uniqueness,Exact duplicate rows (ทุกคอลัมน์ธุรกิจซ้ำกัน),11812,quarantine,D-06 เก็บแถวแรก กักสำเนาที่ซ้ำทั้ง 8 คอลัมน์ธุรกิจ
+1,2026-12-14 03:09:07,DQ-02,Completeness,Customer ID เป็นค่าว่าง,235287,map_unknown,เก็บธุรกรรมไว้คำนวณยอดขายรวม และผูกกับ customer_key = -1 (Unknown)
+2,2026-12-14 03:09:07,DQ-03,Completeness,Description เป็นค่าว่าง,4275,impute_or_unknown,ใช้ชื่อหลักของ stock_code เดียวกัน ถ้าไม่มีให้ใช้ Unknown
+3,2026-12-14 03:09:07,DQ-04,Validity,Price เท่ากับ 0,6024,quarantine,Price = 0 ไม่ใช่รายการขายปกติ กักเข้า quarantine เพื่อกระทบยอด
+4,2026-12-14 03:09:07,DQ-05,Validity,Price ติดลบ (< 0),5,group_adjust,เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า
+5,2026-12-14 03:09:07,DQ-06,Validity,StockCode ไม่ขึ้นต้นด้วยตัวเลข 5 หลัก,5992,ref_group,จัดกลุ่มด้วยตาราง ref_stock_code_group
+6,2026-12-14 03:09:07,DQ-07,Validity,Country เป็น Unspecified หรือ European Community,817,map_unknown,Unspecified / European Community ผูกกับ country_key = -1 (Unknown)
+7,2026-12-14 03:09:07,DQ-08,Consistency,ใบแจ้งหนี้ขึ้นต้นด้วย A (ปรับหนี้สูญ),6,group_adjust,เก็บรายการปรับยอดเพื่อกระทบยอด แยกออกจาก KPI สินค้า
+8,2026-12-14 03:09:07,DQ-09,Consistency,Quantity <= 0 ที่ไม่ใช่ใบยกเลิก (C),3393,quarantine,Quantity <= 0 ที่ไม่ใช่ใบยกเลิก C เป็นข้อมูลเสีย/ปรับสต็อก กักเข้า quarantine
+9,2026-12-14 03:09:07,DQ-10,Consistency,ใบยกเลิก (C) แต่ Quantity > 0,1,quarantine,ใบยกเลิก C แต่ Quantity > 0 ขัดแย้งในตัวเอง กักเข้า quarantine

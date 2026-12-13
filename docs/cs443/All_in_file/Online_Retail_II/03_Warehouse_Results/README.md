@@ -1,5 +1,7 @@
 # ฐานข้อมูลและผลการรัน
 
+ดาวน์โหลดจาก GitHub แล้วแตก cs443_dw.db.zip ใน 03_Warehouse_Results ก่อนเปิดฐานข้อมูล
+
 | รายการ | เนื้อหา |
 | --- | --- |
 | `cs443_dw.db` | SQLite รวม staging, clean, fact, dimension, mart และ aggregate |
