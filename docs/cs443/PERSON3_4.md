@@ -69,3 +69,9 @@ Eurostat ให้ข้อมูล staging 475 แถว ONS ให้ 706 แ
 | Codex | ทำคนที่สามอับคนที่สี่ให้เรียบร้อยเลย | ปรับ ETL, ตรวจ SCD และคีย์, รัน SQL และร่างบทวิเคราะห์ มีหลักฐานใน checks.csv, dq_log.csv และ Q1–Q8 | รอสมาชิกบันทึกผลตรวจเอง โดยเฉพาะการจัดกลุ่มรหัสสินค้าและตัวหาร KPI |
 
 ไฟล์ UCI รอบนี้มาจากสำเนาตาม _downloads.json ในโฟลเดอร์ข้อมูล SHA-256 ตรงกับ profiling_uci.md ของทีม ไฟล์ Eurostat และ ONS ตรงกับค่า SHA-256 ในรายงาน profiling เช่นกัน ดูพจนานุกรมใน [ภาคผนวก ค](DATA_DICTIONARY.md)
+
+## หลักฐานทดสอบชุดส่งงาน
+
+- งานคนที่ 3 ตรวจ staging, กฎ DQ และจำนวนแถวที่กักไว้จากไฟล์ดิบที่แนบ
+- งานคนที่ 4 เทียบ CSV ของ Fact, Dimension และ Q1–Q8 และตรวจ SQLite ที่แตกจาก ZIP
+- ผลทดสอบอัตโนมัติอยู่ใน [Run All Verification](All_in_file/Online_Retail_II/03_Warehouse_Results/Evidence/RUN_ALL_VERIFICATION.md) ให้สมาชิกคนที่ 3 และ 4 บันทึกสิ่งที่ตรวจเองใน Human Review

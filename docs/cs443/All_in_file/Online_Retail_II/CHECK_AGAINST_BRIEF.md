@@ -4,7 +4,7 @@
 | --- | --- |
 | 1 Business Requirements | รายงานบท 1 ระบุผู้จัดการฝ่ายขายและการตลาด คำถาม Q1–Q8 พร้อม Bus Matrix |
 | 2 Source Profiling | 02_Raw_Data มี Source Inventory และผล profiling ของ UCI, Eurostat และ ONS ทั้ง 3 รูปแบบ |
-| 3 Extract → Staging | 03_Warehouse_Results/cs443_dw.db มี stg_uci_sales, stg_eurostat และ stg_ons พร้อม source_system |
+| 3 Extract → Staging | แตก `03_Warehouse_Results/cs443_dw.db.zip` แล้วเปิด `cs443_dw.db` ซึ่งมี stg_uci_sales, stg_eurostat และ stg_ons พร้อม source_system |
 | 4 Transform & DQ | Evidence/dq_log.csv ครบ 10 กฎ 4 มิติ และ err_sales.csv มีแถวกัก 17,827 แถว |
 | 5 Dimensional Design | รายงานบท 3 อธิบาย Kimball 4 ขั้น Grain, Surrogate Key และ Unknown มี dim_date ใน 7 มิติ และมี Data Dictionary |
 | 6 SCD | dim_customer.csv และ Evidence/scd_examples.csv แสดง valid_from, valid_to, is_current และตัวอย่างหลายเวอร์ชัน |
